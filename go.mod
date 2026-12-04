@@ -3,13 +3,11 @@ module github.com/X-rays5/caddy-anubis
 go 1.27.3
 
 require (
-	github.com/TecharoHQ/anubis v1.28.2
+	github.com/X-rays5/anubis v1.28.2-embed.1
 	github.com/caddyserver/caddy/v2 v2.11.9
 	go.uber.org/zap v1.28.0
 	go.uber.org/zap/exp v0.3.0
 )
-
-replace github.com/TecharoHQ/anubis => github.com/X-rays5/anubis v1.28.2-embed
 
 require (
 	cel.dev/cel-go v0.32.0 // indirect

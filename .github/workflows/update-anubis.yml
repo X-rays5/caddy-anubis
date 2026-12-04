@@ -45,18 +45,11 @@ jobs:
 
       - name: Update go.mod
         run: |
-          UPSTREAM="${{ steps.versions.outputs.upstream }}"
           EMBED="${{ steps.versions.outputs.embed }}"
 
-          sed -i "s|github.com/TecharoHQ/anubis v[^ ]*|github.com/TecharoHQ/anubis ${UPSTREAM}|" go.mod
           sed -i "s|github.com/X-rays5/anubis v[^ ]*|github.com/X-rays5/anubis ${EMBED}|" go.mod
 
           go mod tidy
-
-      - name: Update README xcaddy example
-        run: |
-          EMBED="${{ steps.versions.outputs.embed }}"
-          sed -i "s|github.com/X-rays5/anubis@v[^ '\"]*|github.com/X-rays5/anubis@${EMBED}|g" README.md
 
       - name: Verify build
         run: go build ./...

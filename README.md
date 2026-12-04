@@ -14,11 +14,10 @@ Requires [xcaddy](https://github.com/caddyserver/xcaddy):
 
 ```bash
 xcaddy build \
-  --with github.com/X-rays5/caddy-anubis \
-  --replace 'github.com/TecharoHQ/anubis=github.com/X-rays5/anubis@v1.28.2-embed'
+  --with github.com/X-rays5/caddy-anubis
 ```
 
-> The `--replace` flag is required because the upstream Anubis module does not ship its embedded static assets in the Go module distribution. The fork at `github.com/X-rays5/anubis` includes these assets. The replacement is needed because the fork keeps the upstream module path (`github.com/TecharoHQ/anubis`) so it stays rebasable onto upstream releases.
+> The module depends directly on the [`github.com/X-rays5/anubis`](https://github.com/X-rays5/anubis) fork, which ships the pre-built static assets that upstream's Go module distribution omits. No `replace` directive is needed.
 
 ## Caddyfile Usage
 

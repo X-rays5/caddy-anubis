@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/TecharoHQ/anubis"
-	libanubis "github.com/TecharoHQ/anubis/lib"
-	"github.com/TecharoHQ/anubis/lib/config"
+	"github.com/X-rays5/anubis"
+	libanubis "github.com/X-rays5/anubis/lib"
+	"github.com/X-rays5/anubis/lib/config"
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 	"go.uber.org/zap"
