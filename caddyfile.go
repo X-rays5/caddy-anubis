@@ -46,7 +46,7 @@ func parseCaddyfile(h httpcaddyfile.Helper) (caddyhttp.MiddlewareHandler, error)
 //	    public_url           <url>
 //	    jwt_restriction_header <header>
 //	    difficulty_in_jwt
-//	    use_simplified_explanation
+//	    use_simplified_explanation (deprecated, no effect)
 //	    forced_language      <lang>
 //	    target               <url>
 //	    target_host          <host>

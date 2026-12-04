@@ -15,10 +15,10 @@ Requires [xcaddy](https://github.com/caddyserver/xcaddy):
 ```bash
 xcaddy build \
   --with github.com/hui1601/caddy-anubis \
-  --replace 'github.com/TecharoHQ/anubis=github.com/hui1601/anubis@v1.25.0-embed'
+  --replace 'github.com/TecharoHQ/anubis=github.com/X-rays5/anubis@v1.28.2-embed'
 ```
 
-> The `--replace` flag is required because the upstream Anubis module does not ship its embedded static assets in the Go module distribution. The fork at `github.com/hui1601/anubis` includes these assets.
+> The `--replace` flag is required because the upstream Anubis module does not ship its embedded static assets in the Go module distribution. The fork at `github.com/X-rays5/anubis` includes these assets.
 
 ## Caddyfile Usage
 
@@ -94,8 +94,8 @@ anubis {
     # Public URL override
     public_url https://example.com
 
-    # Use simplified explanation text
-    use_simplified_explanation true
+    # Deprecated, no effect: the simplified explanation is always used
+    # use_simplified_explanation true
 
     # Force a specific language
     forced_language en

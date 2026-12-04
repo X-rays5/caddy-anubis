@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       upstream_tag:
-        description: "Upstream Anubis version (e.g. v1.25.0)"
+        description: "Upstream Anubis version (e.g. v1.28.2)"
         required: true
         type: string
       embed_tag:
-        description: "Embed tag (e.g. v1.25.0-embed)"
+        description: "Embed tag (e.g. v1.28.2-embed)"
         required: true
         type: string
 
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Determine versions
         id: versions
@@ -39,7 +39,7 @@ jobs:
           echo "embed=${EMBED}" >> "$GITHUB_OUTPUT"
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
@@ -49,14 +49,14 @@ jobs:
           EMBED="${{ steps.versions.outputs.embed }}"
 
           sed -i "s|github.com/TecharoHQ/anubis v[^ ]*|github.com/TecharoHQ/anubis ${UPSTREAM}|" go.mod
-          sed -i "s|github.com/hui1601/anubis v[^ ]*|github.com/hui1601/anubis ${EMBED}|" go.mod
+          sed -i "s|github.com/X-rays5/anubis v[^ ]*|github.com/X-rays5/anubis ${EMBED}|" go.mod
 
           go mod tidy
 
       - name: Update README xcaddy example
         run: |
           EMBED="${{ steps.versions.outputs.embed }}"
-          sed -i "s|github.com/hui1601/anubis@v[^ '\"]*|github.com/hui1601/anubis@${EMBED}|g" README.md
+          sed -i "s|github.com/X-rays5/anubis@v[^ '\"]*|github.com/X-rays5/anubis@${EMBED}|g" README.md
 
       - name: Verify build
         run: go build ./...
@@ -65,7 +65,7 @@ jobs:
         run: go vet ./...
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: "auto/anubis-${{ steps.versions.outputs.upstream }}"
           title: "deps: update Anubis to ${{ steps.versions.outputs.upstream }}"

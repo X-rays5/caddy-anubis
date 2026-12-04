@@ -45,14 +45,12 @@ var (
 	defaultCookieName     = anubis.CookieName
 	defaultTestCookieName = anubis.TestCookieName
 	defaultForcedLang     = anubis.ForcedLanguage
-	defaultSimplified     = anubis.UseSimplifiedExplanation
 	defaultBasePrefix     = anubis.BasePrefix
 	defaultPublicURL      = anubis.PublicUrl
 
 	globalStateOwner   string
 	globalCookiePrefix string
 	globalForcedLang   string
-	globalSimplified   bool
 	globalBasePrefix   string
 	globalPublicURL    string
 	globalStateSet     bool
@@ -143,8 +141,8 @@ type AnubisMiddleware struct {
 	// DifficultyInJWT adds the difficulty field to JWT claims.
 	DifficultyInJWT bool `json:"difficulty_in_jwt,omitempty"`
 
-	// UseSimplifiedExplanation replaces the challenge explanation text with
-	// a simplified version for non-technical audiences.
+	// UseSimplifiedExplanation is deprecated and has no effect: Anubis always
+	// uses the simplified explanation text now. Retained for config compatibility.
 	UseSimplifiedExplanation bool `json:"use_simplified_explanation,omitempty"`
 
 	// ForcedLanguage overrides the Accept-Language header with this language.
@@ -213,8 +211,13 @@ func (m *AnubisMiddleware) Provision(ctx caddy.Context) error {
 	if m.LogLevel == "" {
 		m.LogLevel = "INFO"
 	}
+	if m.UseSimplifiedExplanation {
+		logger.Warn("anubis: use_simplified_explanation is deprecated and has no effect; the simplified explanation is always used")
+	}
 
-	policy, err := libanubis.LoadPoliciesOrDefault(ctx, m.PolicyFile, m.Difficulty, m.LogLevel)
+	// subrequestMode is false: as Caddy middleware we see the real request
+	// path, not an X-Original-Uri header from an upstream auth subrequest.
+	policy, err := libanubis.LoadPoliciesOrDefault(ctx, m.PolicyFile, m.Difficulty, m.LogLevel, false)
 	if err != nil {
 		return fmt.Errorf("anubis: failed to load policy: %v", err)
 	}
@@ -447,21 +450,18 @@ func resetGlobalStateLocked() {
 	globalStateOwner = ""
 	globalCookiePrefix = ""
 	globalForcedLang = ""
-	globalSimplified = false
 	globalBasePrefix = ""
 	globalPublicURL = ""
 
 	anubis.CookieName = defaultCookieName
 	anubis.TestCookieName = defaultTestCookieName
 	anubis.ForcedLanguage = defaultForcedLang
-	anubis.UseSimplifiedExplanation = defaultSimplified
 	anubis.BasePrefix = defaultBasePrefix
 	anubis.PublicUrl = defaultPublicURL
 }
 
-func applyUpstreamGlobalsLocked(cookiePrefix, forcedLang string, simplified bool) {
+func applyUpstreamGlobalsLocked(cookiePrefix, forcedLang string) {
 	anubis.ForcedLanguage = forcedLang
-	anubis.UseSimplifiedExplanation = simplified
 
 	if cookiePrefix != "" {
 		anubis.CookieName = cookiePrefix + "-auth"
@@ -519,9 +519,6 @@ func (m *AnubisMiddleware) setGlobalState(logger *zap.Logger, opts libanubis.Opt
 		if m.ForcedLanguage != globalForcedLang {
 			conflicts = append(conflicts, fmt.Sprintf("forced_language: existing=%q new=%q", globalForcedLang, m.ForcedLanguage))
 		}
-		if m.UseSimplifiedExplanation != globalSimplified {
-			conflicts = append(conflicts, fmt.Sprintf("use_simplified_explanation: existing=%v new=%v", globalSimplified, m.UseSimplifiedExplanation))
-		}
 		if m.BasePrefix != globalBasePrefix {
 			conflicts = append(conflicts, fmt.Sprintf("base_prefix: existing=%q new=%q", globalBasePrefix, m.BasePrefix))
 		}
@@ -545,13 +542,12 @@ func (m *AnubisMiddleware) setGlobalState(logger *zap.Logger, opts libanubis.Opt
 		return nil, err
 	}
 
-	applyUpstreamGlobalsLocked(m.CookiePrefix, m.ForcedLanguage, m.UseSimplifiedExplanation)
+	applyUpstreamGlobalsLocked(m.CookiePrefix, m.ForcedLanguage)
 
 	if !globalStateSet {
 		globalStateOwner = desc
 		globalCookiePrefix = m.CookiePrefix
 		globalForcedLang = m.ForcedLanguage
-		globalSimplified = m.UseSimplifiedExplanation
 		globalBasePrefix = m.BasePrefix
 		globalPublicURL = m.PublicURL
 		globalStateSet = true
