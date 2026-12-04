@@ -1,4 +1,4 @@
-module github.com/hui1601/caddy-anubis
+module github.com/X-rays5/caddy-anubis
 
 go 1.27.3
 

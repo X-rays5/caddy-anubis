@@ -14,19 +14,15 @@ Requires [xcaddy](https://github.com/caddyserver/xcaddy):
 
 ```bash
 xcaddy build \
-  --with github.com/hui1601/caddy-anubis \
+  --with github.com/X-rays5/caddy-anubis \
   --replace 'github.com/TecharoHQ/anubis=github.com/X-rays5/anubis@v1.28.2-embed'
 ```
 
-> The `--replace` flag is required because the upstream Anubis module does not ship its embedded static assets in the Go module distribution. The fork at `github.com/X-rays5/anubis` includes these assets.
+> The `--replace` flag is required because the upstream Anubis module does not ship its embedded static assets in the Go module distribution. The fork at `github.com/X-rays5/anubis` includes these assets. The replacement is needed because the fork keeps the upstream module path (`github.com/TecharoHQ/anubis`) so it stays rebasable onto upstream releases.
 
 ## Caddyfile Usage
 
 ```caddy
-{
-    order anubis before reverse_proxy
-}
-
 :443 {
     anubis {
         difficulty 4
@@ -44,6 +40,8 @@ anubis
 
 ### All Options
 
+> Directives marked as flags take **no value**; writing `cookie_partitioned true` is a config error.
+
 ```caddy
 anubis {
     # PoW difficulty (number of leading hex zeros required). Default: 4
@@ -53,37 +51,38 @@ anubis {
     policy_file /etc/anubis/policy.yaml
 
     # Cookie settings
-    cookie_domain example.com
-    cookie_expiration 168h
-    cookie_partitioned true
     cookie_secure true
     cookie_same_site lax
-    cookie_dynamic_domain true
+    cookie_expiration 168h
     cookie_prefix myapp
+    # Set at most one of cookie_domain / cookie_dynamic_domain:
+    cookie_domain example.com
+    # cookie_dynamic_domain
+    # cookie_partitioned  (requires cookie_secure=true and cookie_same_site=none)
 
-    # JWT signing (mutually exclusive, omit both to auto-generate ed25519 key)
+    # JWT signing (mutually exclusive; omit both to auto-generate an ed25519 key)
     ed25519_private_key_hex <64-char-hex-seed>
-    hs512_secret <secret-string>
+    # hs512_secret <secret-string>
 
     # JWT restriction header (bind JWT to a header value, default: X-Real-IP)
     jwt_restriction_header X-Real-IP
     # Set to "" to disable restriction
-    jwt_restriction_header ""
+    # jwt_restriction_header ""
 
-    # Include difficulty in JWT claims
-    difficulty_in_jwt true
+    # Include difficulty in JWT claims (flag)
+    difficulty_in_jwt
 
     # Open Graph tag passthrough for link previews
-    og_passthrough true
+    og_passthrough
+    og_cache_consider_host
     og_expiry_time 24h
-    og_cache_consider_host true
 
-    # Serve a robots.txt that disallows all bots
-    serve_robots_txt true
+    # Serve a robots.txt that disallows all bots (flag)
+    serve_robots_txt
 
     # URL prefix for Anubis (for sub-path deployments)
     base_prefix /myapp
-    strip_base_prefix true
+    strip_base_prefix
 
     # Webmaster email shown on reject pages
     webmaster_email admin@example.com
@@ -94,11 +93,18 @@ anubis {
     # Public URL override
     public_url https://example.com
 
-    # Deprecated, no effect: the simplified explanation is always used
-    # use_simplified_explanation true
+    # Deprecated, no effect: the simplified explanation is always used (flag)
+    # use_simplified_explanation
 
     # Force a specific language
     forced_language en
+
+    # Upstream target. Only used when Anubis itself proxies; in Caddy
+    # middleware mode the next handler in the chain is the upstream.
+    # target https://localhost:8080
+    # target_host localhost
+    # target_sni localhost
+    # target_insecure_skip_verify  (flag)
 
     # Log level for Anubis internals
     log_level INFO
@@ -143,13 +149,7 @@ Browsers reject `Secure` cookies over HTTP, which will cause the challenge flow 
 
 ### Directive Order
 
-Register the `anubis` handler before your proxy/file server:
-
-```caddy
-{
-    order anubis before reverse_proxy
-}
-```
+The module registers its own directive order (immediately after `templates`), so `anubis` runs before `reverse_proxy` and `file_server` without any global `order` option.
 
 ## JSON Config
 
