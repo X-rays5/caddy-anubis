@@ -46,8 +46,8 @@ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERo
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/OneOfOne/xxhash v1.2.2 h1:KMrpdQIwFcEqXDklaen+P1axHaj9BSKzvpUUfnHldSE=
 github.com/OneOfOne/xxhash v1.2.2/go.mod h1:HSdplMjZKSmBqAxg5vPj2TmRDmfkzw+cTzAElWljhcU=
-github.com/X-rays5/anubis v1.28.2-embed.1 h1:dvy1faSq0AKD1NxaRcvKJ8AIQKwoq2G+zHcn2V2NmTc=
-github.com/X-rays5/anubis v1.28.2-embed.1/go.mod h1:mSWuN4SaN6HaFeIdqWzBWGCVH4CKeRnX8Fe7GVrjdkE=
+github.com/X-rays5/anubis v1.29.0-embed h1:cxdNkkzl8NXzAIsR8VyrqEOy12qcvQ3mbyPzK6plflc=
+github.com/X-rays5/anubis v1.29.0-embed/go.mod h1:DyAxpyp/xqUqzBZXnMXORawxm1CVvL2af6SK36Gb49E=
 github.com/a-h/templ v0.3.1070 h1:3iCOXHXqFXa99OQzgkUOLJbNzv/QjFGLwKZkBAg+ADA=
 github.com/a-h/templ v0.3.1070/go.mod h1:iIqB3g2RHBe/WlnPwa+Bvhh1TKXHWLRnBD9NWHOLm78=
 github.com/antlr4-go/antlr/v4 v4.13.1 h1:SqQKkuVZ+zWkMMNkjy5FZe5mr5WURWnlpmOuzYWrPrQ=
